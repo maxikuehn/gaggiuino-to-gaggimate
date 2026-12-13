@@ -324,7 +324,7 @@ const ControllerConfig GAGGIUINO_V3 = {.name = "Gaggiuino v3",
                                                  .valveOn = 1,
                                                  .pressureScl = PB6, // J6 via ADS1015 @0x48 on I2C1
                                                  .pressureSda = PB7,
-                                                 .maxSckPin = PA5, // J4 thermocouple, MAX31855 format
+                                                 .maxSckPin = PA5, // J4 thermocouple, MAX31855 format (Lego build: MAX6675, see GM_GAGGIUINO_MAX6675)
                                                  .maxCsPin = PA6,
                                                  .maxMisoPin = PB4,
                                                  .brewButtonPin = PC14,  // J7 B, active low

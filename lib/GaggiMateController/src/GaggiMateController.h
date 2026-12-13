@@ -14,6 +14,7 @@
 #include <peripherals/HeaterCoordinator.h>
 #include <peripherals/LedController.h>
 #include <peripherals/Max31855Thermocouple.h>
+#include <peripherals/Max6675Thermocouple.h>
 #include <peripherals/PressureSensor.h>
 #include <peripherals/Pump.h>
 #include <peripherals/PwmLight.h>

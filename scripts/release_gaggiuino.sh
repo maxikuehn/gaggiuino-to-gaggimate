@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Build the Gaggiuino port's firmware and publish it as a GitHub release of this repository.
 #
-#   scripts/release_gaggiuino.sh [--prerelease] [--notes FILE] <tag>      e.g. v1.10.0-gaggiuino.2
+#   scripts/release_gaggiuino.sh [--prerelease] [--lego] [--notes FILE] <tag>      e.g. v1.10.0-gaggiuino.2
+#
+# --lego builds the Gaggiuino Lego variant instead (MAX6675 controller, screen reading the Lego fork's releases);
+# publish those releases only from the Lego fork, never next to PCB v3.0 releases.
 #
 # The tag must be an annotated v* tag on a clean HEAD, so the firmware reports it as its version.
 # Assets:
@@ -14,9 +17,11 @@ set -euo pipefail
 
 prerelease=()
 notes=()
+variant=""
 while [[ $# -gt 1 ]]; do
     case "$1" in
         --prerelease) prerelease=(--prerelease); shift ;;
+        --lego) variant="-lego"; shift ;;
         --notes) notes=(--notes-file "$2"); shift 2 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
@@ -28,16 +33,16 @@ cd "$(git rev-parse --show-toplevel)"
 [[ "$(git describe --tags --exact-match --match 'v*' HEAD 2>/dev/null)" == "$tag" ]] ||
     { echo "HEAD is not tagged $tag" >&2; exit 1; }
 
-for env in controller-gaggiuino controller-gaggiuino-dev display-sunton8048-gaggiuino; do
+for env in "controller-gaggiuino$variant" "controller-gaggiuino$variant-dev" "display-sunton8048-gaggiuino$variant"; do
     pio run -e "$env"
 done
 
 out="out/release-$tag"
 rm -rf "$out" && mkdir -p "$out"
 b=.pio/build
-d=$b/display-sunton8048-gaggiuino
-cp "$b/controller-gaggiuino/firmware.bin" "$out/gaggimate-gaggiuino-controller.bin"
-cp "$b/controller-gaggiuino-dev/firmware.bin" "$out/gaggimate-gaggiuino-controller-dev.bin"
+d=$b/display-sunton8048-gaggiuino$variant
+cp "$b/controller-gaggiuino$variant/firmware.bin" "$out/gaggimate-gaggiuino-controller.bin"
+cp "$b/controller-gaggiuino$variant-dev/firmware.bin" "$out/gaggimate-gaggiuino-controller-dev.bin"
 cp "$d/firmware.bin" "$out/gaggimate-gaggiuino-display-sunton8048-app.bin"
 esptool="$HOME/.platformio/packages/tool-esptoolpy/esptool.py"
 boot_app0="$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
