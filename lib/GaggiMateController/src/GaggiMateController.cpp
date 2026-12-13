@@ -58,9 +58,16 @@ void GaggiMateController::setup() {
     detectAddon();
 
     if (!_config.capabilites.dualBoiler) {
+#if defined(ARDUINO_ARCH_STM32) && defined(GM_GAGGIUINO_MAX6675)
+        // Gaggiuino Lego build: MAX6675 module on the MAX31855 pins (env:controller-gaggiuino-lego).
+        brewTemperature = std::make_unique<Max6675Thermocouple>(
+            _config.maxCsPin, _config.maxMisoPin, _config.maxSckPin, [this](float temperature) { /* noop */ },
+            [this]() { thermalRunawayShutdown(); });
+#else
         brewTemperature = std::make_unique<Max31855Thermocouple>(
             _config.maxCsPin, _config.maxMisoPin, _config.maxSckPin, [this](float temperature) { /* noop */ },
             [this]() { thermalRunawayShutdown(); });
+#endif
     }
     if (_config.capabilites.pressure || _config.capabilites.dualBoiler) {
         adc = std::make_unique<ADSAdc>(_config.pressureSda, _config.pressureScl, _config.adcRates,
